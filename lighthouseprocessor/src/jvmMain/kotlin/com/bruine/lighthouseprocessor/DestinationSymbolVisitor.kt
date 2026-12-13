@@ -1,6 +1,7 @@
 package com.bruine.lighthouseprocessor
 
 import com.bruine.lighthouse.ScreenType
+import com.bruine.lighthouse.deepLinkPathOf
 import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.symbol.*
 
@@ -18,9 +19,12 @@ class DestinationSymbolVisitor(private val logger: KSPLogger) {
             ?: (routeArg as? KSTypeReference)?.resolve()
 
         // --- Deep link path ---
-        val deepLinkPath = annotation.arguments
+        val explicitPath = annotation.arguments
             .firstOrNull { it.name?.asString() == "deepLinkPath" }
             ?.value as? String ?: ""
+        val autoDeepLink = annotation.arguments
+            .firstOrNull { it.name?.asString() == "deepLink" }
+            ?.value as? Boolean ?: false
 
         // --- Extra deep links (Array<DeepLink>) ---
         val extraDeepLinksRaw = annotation.arguments
@@ -34,11 +38,11 @@ class DestinationSymbolVisitor(private val logger: KSPLogger) {
                         .firstOrNull { it.name?.asString() == "path" }
                         ?.value as? String ?: ""
 
-                    val schemeOverride = linkAnnotation.arguments
-                        .firstOrNull { it.name?.asString() == "schemeOverride" }
+                    val baseUriOverride = linkAnnotation.arguments
+                        .firstOrNull { it.name?.asString() == "baseUriOverride" }
                         ?.value as? String ?: ""
 
-                    if (path.isNotBlank()) put(path, schemeOverride)
+                    if (path.isNotBlank()) put(path, baseUriOverride)
                 }
             }
         }
@@ -76,7 +80,10 @@ class DestinationSymbolVisitor(private val logger: KSPLogger) {
             functionName = function.simpleName.asString(),
             routeClassName = routeDecl.simpleName.asString(),
             routeType = routeType,
-            deepLinkPath = deepLinkPath,
+            // An explicit path wins; `deepLink = true` makes one from the route's name.
+            deepLinkPath = explicitPath.ifBlank {
+                if (autoDeepLink) deepLinkPathOf(routeDecl.simpleName.asString()) else ""
+            },
             extraDeepLinks = extraDeepLinks,
             screenType = screenType,
             declaration = function

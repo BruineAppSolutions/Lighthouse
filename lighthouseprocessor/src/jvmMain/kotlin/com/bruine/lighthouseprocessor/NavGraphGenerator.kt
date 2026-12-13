@@ -44,27 +44,22 @@ class NavGraphGenerator(
             }
             val routeParamName = routeParam?.name?.asString()
 
-            // Construct deep links list
-            val deepLinkPatterns = mutableListOf<String>()
-
-            if (entry.deepLinkPath.isNotBlank()) {
-                deepLinkPatterns += """${'$'}{baseUri}/${entry.deepLinkPath}""".replace("//", "/")
+            // Deep links, the Navigation Compose way: `navDeepLink<Route>(basePath)`, so the
+            // route's fields become path and query arguments by themselves. A path with
+            // `{argument}` placeholders stays a hand-written uri pattern.
+            val links = buildList {
+                if (entry.deepLinkPath.isNotBlank()) add(entry.deepLinkPath to "")
+                entry.extraDeepLinks.forEach { (path, baseUriOverride) -> add(path to baseUriOverride) }
             }
-
-            entry.extraDeepLinks.forEach { (deepLinkPath, baseUriOverride) ->
-                val uriPrefix = baseUriOverride.ifEmpty { "\${baseUri}" }
-                deepLinkPatterns += """${uriPrefix}/${deepLinkPath}""".replace("//", "/")
+            val routeName = realRouteClass.canonicalName
+            val deepLinkCalls = links.map { (path, baseUriOverride) ->
+                val base = if (baseUriOverride.isEmpty()) "baseUri" else "\"$baseUriOverride\""
+                val uri = "deepLinkUri($base, \"${path}\")"
+                if (path.contains('{')) "navDeepLink { uriPattern = $uri }"
+                else "navDeepLink<$routeName>(basePath = $uri)"
             }
-
-            val deepLinksBlock = if (deepLinkPatterns.isNotEmpty()) {
-                buildString {
-                    append("deepLinks = listOf(\n")
-                    deepLinkPatterns.forEachIndexed { index, pattern ->
-                        append("    navDeepLink { uriPattern = \"$pattern\" }")
-                        if (index < deepLinkPatterns.lastIndex) append(",\n")
-                    }
-                    append("\n)")
-                }
+            val deepLinksBlock = if (deepLinkCalls.isNotEmpty()) {
+                "deepLinks = listOf(" + deepLinkCalls.joinToString(", ") + ")"
             } else null
 
             val navCall = when (entry.screenType) {
@@ -115,7 +110,7 @@ class NavGraphGenerator(
             .addFunction(builderFun.build())
             .addImport("androidx.navigation", "NavController", "navDeepLink")
             .addImport("androidx.compose.runtime", "CompositionLocalProvider")
-            .addImport("com.bruine.lighthouse", "LocalNavController", "LocalRouter", "Router", "bottomSheet")
+            .addImport("com.bruine.lighthouse", "LocalNavController", "LocalRouter", "Router", "bottomSheet", "deepLinkUri")
             .addImport("androidx.navigation.compose", "composable")
             .build()
             .writeTo(codeGenerator, dependencies = Dependencies.ALL_FILES)
