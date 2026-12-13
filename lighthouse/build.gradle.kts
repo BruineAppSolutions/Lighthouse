@@ -8,8 +8,6 @@ plugins {
     alias(libs.plugins.androidLint)
 }
 
-group = "com.bruine"
-version = "0.2.0"
 
 kotlin {
 

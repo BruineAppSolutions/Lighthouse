@@ -2,8 +2,6 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
 }
 
-group = "com.bruine"
-version = "0.2.0"
 
 kotlin {
     jvm()
