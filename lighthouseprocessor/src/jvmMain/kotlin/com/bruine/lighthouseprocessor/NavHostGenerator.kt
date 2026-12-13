@@ -9,6 +9,7 @@ import com.squareup.kotlinpoet.KModifier
 import com.squareup.kotlinpoet.LambdaTypeName
 import com.squareup.kotlinpoet.ParameterSpec
 import com.squareup.kotlinpoet.ParameterizedTypeName.Companion.parameterizedBy
+import com.squareup.kotlinpoet.BOOLEAN
 import com.squareup.kotlinpoet.STRING
 import com.squareup.kotlinpoet.UNIT
 import com.squareup.kotlinpoet.ksp.writeTo
@@ -27,7 +28,7 @@ class NavHostGenerator(
             .addImport("androidx.compose.ui", "Modifier")
             .addImport("androidx.navigation", "NavBackStackEntry", "NavGraphBuilder", "NavHostController")
             .addImport("androidx.navigation.compose", "NavHost", "rememberNavController")
-            .addImport("com.bruine.lighthouse", "Route")
+            .addImport("com.bruine.lighthouse", "Route", "HandleDeepLinks")
             .addImport(packageName, "addDestinations")
 
         // region → Helper type aliases
@@ -62,6 +63,11 @@ class NavHostGenerator(
                     .build()
             )
             .addParameter(
+                ParameterSpec.builder("deepLinksEnabled", BOOLEAN)
+                    .defaultValue("true")
+                    .build()
+            )
+            .addParameter(
                 ParameterSpec.builder(
                     "builder",
                     LambdaTypeName.get(receiver = navGraphBuilder, returnType = UNIT)
@@ -79,6 +85,7 @@ class NavHostGenerator(
                     addDestinations(navController, baseUri)
                     builder.invoke(this)
                 }
+                HandleDeepLinks(navController, deepLinksEnabled)
                 """.trimIndent()
             )
             .build()
@@ -102,6 +109,11 @@ class NavHostGenerator(
             .addParameter(
                 ParameterSpec.builder("modifier", modifier)
                     .defaultValue("Modifier")
+                    .build()
+            )
+            .addParameter(
+                ParameterSpec.builder("deepLinksEnabled", BOOLEAN)
+                    .defaultValue("true")
                     .build()
             )
             .addParameter(
@@ -166,6 +178,7 @@ class NavHostGenerator(
                     addDestinations(navController, baseUri)
                     builder.invoke(this)
                 }
+                HandleDeepLinks(navController, deepLinksEnabled)
                 """.trimIndent()
             )
             .build()
