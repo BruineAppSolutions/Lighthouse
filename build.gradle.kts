@@ -9,7 +9,7 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform) apply false
     alias(libs.plugins.androidKotlinMultiplatformLibrary) apply false
     alias(libs.plugins.androidLint) apply false
-    id("com.vanniktech.maven.publish") version "0.34.0"
+    id("com.vanniktech.maven.publish") version "0.34.0" apply false
 }
 
 allprojects {
@@ -19,36 +19,48 @@ allprojects {
     }
 }
 
-mavenPublishing {
-    publishToMavenCentral()
+// The one version of both libraries: bump it here for a release.
+val lighthouseVersion = "0.2.0"
 
-    signAllPublications()
+// Both libraries publish, each under its own artifact id (com.bruine:lighthouse and
+// com.bruine:lighthouseprocessor), with the same POM. The demo app does not.
+subprojects {
+    if (name != "lighthouse" && name != "lighthouseprocessor") return@subprojects
+    group = "com.bruine"
+    version = lighthouseVersion
+    apply(plugin = "com.vanniktech.maven.publish")
+    extensions.configure<com.vanniktech.maven.publish.MavenPublishBaseExtension> {
 
-    coordinates(group.toString(), "lighthouse", version.toString())
+        publishToMavenCentral()
 
-    pom {
-        name = "Lighthouse"
-        description = "Annotation based navigation for Compose Multiplatform"
-        inceptionYear = "2025"
-        url = "https://github.com/BruineAppSolutions/"
-        licenses {
-            license {
-                name = "The Apache License, Version 2.0"
-                url = "https://www.apache.org/licenses/LICENSE-2.0.txt"
-                distribution = "https://www.apache.org/licenses/LICENSE-2.0.txt"
-            }
-        }
-        developers {
-            developer {
-                id = "rdebruine"
-                name = "Richard de Bruine"
-                url = "https://github.com/BruineAppSolutions/"
-            }
-        }
-        scm {
+        signAllPublications()
+
+        coordinates("com.bruine", project.name, lighthouseVersion)
+
+        pom {
+            name = "Lighthouse"
+            description = "Annotation based navigation for Compose Multiplatform"
+            inceptionYear = "2025"
             url = "https://github.com/BruineAppSolutions/"
-            connection = "scm:git:git://github.com/BruineAppSolutions/lighthouse.git"
-            developerConnection = "scm:git:ssh://git@github.com/BruineAppSolutions/lighthouse.git"
+            licenses {
+                license {
+                    name = "The Apache License, Version 2.0"
+                    url = "https://www.apache.org/licenses/LICENSE-2.0.txt"
+                    distribution = "https://www.apache.org/licenses/LICENSE-2.0.txt"
+                }
+            }
+            developers {
+                developer {
+                    id = "rdebruine"
+                    name = "Richard de Bruine"
+                    url = "https://github.com/BruineAppSolutions/"
+                }
+            }
+            scm {
+                url = "https://github.com/BruineAppSolutions/"
+                connection = "scm:git:git://github.com/BruineAppSolutions/lighthouse.git"
+                developerConnection = "scm:git:ssh://git@github.com/BruineAppSolutions/lighthouse.git"
+            }
         }
     }
 }
