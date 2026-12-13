@@ -67,9 +67,3 @@ fun NavController.navigateToDeepLink(uri: String): Boolean {
 /** `baseUri` and a path joined with exactly one slash, keeping the scheme's `://`. */
 fun deepLinkUri(baseUri: String, path: String): String =
     if (baseUri.isEmpty()) "/" + path.trimStart('/') else baseUri.trimEnd('/') + "/" + path.trimStart('/')
-
-/** The path of [Destination.deepLink]: the route's name without "Route", in kebab case. */
-fun deepLinkPathOf(routeName: String): String =
-    routeName.removeSuffix("Route")
-        .replace(Regex("([a-z0-9])([A-Z])"), "$1-$2")
-        .lowercase()

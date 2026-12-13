@@ -1,7 +1,6 @@
 package com.bruine.lighthouseprocessor
 
 import com.bruine.lighthouse.ScreenType
-import com.bruine.lighthouse.deepLinkPathOf
 import com.google.devtools.ksp.processing.KSPLogger
 import com.google.devtools.ksp.symbol.*
 
@@ -19,12 +18,9 @@ class DestinationSymbolVisitor(private val logger: KSPLogger) {
             ?: (routeArg as? KSTypeReference)?.resolve()
 
         // --- Deep link path ---
-        val explicitPath = annotation.arguments
+        val deepLinkPath = annotation.arguments
             .firstOrNull { it.name?.asString() == "deepLinkPath" }
             ?.value as? String ?: ""
-        val autoDeepLink = annotation.arguments
-            .firstOrNull { it.name?.asString() == "deepLink" }
-            ?.value as? Boolean ?: false
 
         // --- Extra deep links (Array<DeepLink>) ---
         val extraDeepLinksRaw = annotation.arguments
@@ -80,10 +76,7 @@ class DestinationSymbolVisitor(private val logger: KSPLogger) {
             functionName = function.simpleName.asString(),
             routeClassName = routeDecl.simpleName.asString(),
             routeType = routeType,
-            // An explicit path wins; `deepLink = true` makes one from the route's name.
-            deepLinkPath = explicitPath.ifBlank {
-                if (autoDeepLink) deepLinkPathOf(routeDecl.simpleName.asString()) else ""
-            },
+            deepLinkPath = deepLinkPath,
             extraDeepLinks = extraDeepLinks,
             screenType = screenType,
             declaration = function

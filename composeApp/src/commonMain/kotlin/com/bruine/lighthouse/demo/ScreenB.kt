@@ -16,7 +16,7 @@ import kotlinx.serialization.Serializable
 data object ScreenBRoute : Route
 
 @Composable
-@Destination(route = ScreenBRoute::class, screenType = ScreenType.SHEET, deepLink = true)
+@Destination(route = ScreenBRoute::class, screenType = ScreenType.SHEET, deepLinkPath = "screen-b")
 fun ScreenB() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column {

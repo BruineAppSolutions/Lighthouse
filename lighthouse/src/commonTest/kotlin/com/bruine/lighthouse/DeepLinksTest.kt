@@ -14,13 +14,6 @@ class DeepLinksTest {
     }
 
     @Test
-    fun theAutomaticPathIsTheRouteNameInKebabCase() {
-        assertEquals("food-log", deepLinkPathOf("FoodLogRoute"))
-        assertEquals("dashboard", deepLinkPathOf("DashboardRoute"))
-        assertEquals("schema-detail2", deepLinkPathOf("SchemaDetail2Route"))
-    }
-
-    @Test
     fun aNewerLinkReplacesOneThatWaits() {
         DeepLinks.open("demo://app/a")
         DeepLinks.open("demo://app/b")
